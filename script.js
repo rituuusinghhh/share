@@ -80,6 +80,41 @@
   else startSender();
 
   /* ================================================================ sender */
+  /* Paste box for people who received a link. Only the session code is used, so a
+     pasted address can never send the visitor to another website. */
+  function setupGetFiles(isSharing) {
+    const form = $('get-form');
+    const input = $('get-input');
+    const error = $('get-error');
+
+    $('get-btn').onclick = () => {
+      form.hidden = !form.hidden;
+      $('get-btn').setAttribute('aria-expanded', String(!form.hidden));
+      if (!form.hidden) input.focus();
+    };
+
+    if (navigator.clipboard?.readText) {
+      $('paste-btn').hidden = false;
+      $('paste-btn').onclick = async () => {
+        try { input.value = await navigator.clipboard.readText(); error.textContent = ''; }
+        catch { error.textContent = 'Could not read the clipboard. Press and hold in the box, then choose Paste.'; }
+      };
+    }
+
+    input.oninput = () => { error.textContent = ''; };
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const code = /s=(sa-[a-z2-7]{20}\.[a-z2-7]{32})(?![a-z2-7])/i.exec(input.value)?.[1].toLowerCase();
+      if (!code) {
+        error.textContent = 'That is not a complete sharing link. Copy the whole link and paste it again.';
+        return;
+      }
+      // While this tab is sharing, open the other session separately so sharing continues.
+      if (isSharing()) window.open(`${location.href.split('#')[0]}#s=${code}`, '_blank', 'noopener');
+      else location.hash = `s=${code}`; // the hashchange handler reloads into the receiver view
+    };
+  }
+
   function startSender() {
     const files = [];               // {id, file, ui}
     const peers = new Set();        // connected, authenticated receivers
@@ -90,6 +125,8 @@
     const totalMeter = new U.RateMeter();
     const input = $('file-input');
     const drop = $('dropzone');
+
+    setupGetFiles(() => !!session);
 
     const pick = (share) => { shareAfterPick = share; input.value = ''; input.click(); };
     $('browse-btn').onclick = () => pick(false);

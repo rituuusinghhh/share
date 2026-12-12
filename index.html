@@ -57,6 +57,20 @@
           </div>
           <input type="file" id="file-input" multiple hidden>
         </div>
+
+        <div class="get">
+          <p class="muted">Someone sent you a link?</p>
+          <button type="button" id="get-btn" class="btn get-btn" aria-expanded="false" aria-controls="get-form">Get Files from Link</button>
+          <form id="get-form" class="glass get-form" hidden novalidate>
+            <label for="get-input">Paste the link you received</label>
+            <input id="get-input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#s=…">
+            <div class="row center">
+              <button type="button" id="paste-btn" class="btn ghost" hidden>Paste</button>
+              <button type="submit" class="btn primary">Get Files</button>
+            </div>
+            <p id="get-error" class="meta bad" role="alert"></p>
+          </form>
+        </div>
       </section>
 
       <section id="selection" class="panel glass" hidden aria-labelledby="selection-title">
