@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ShareAnything — Peer-to-peer file sharing</title>
+  <meta name="description" content="Send any file straight from your browser to another device. No account, no upload to cloud storage, no compression.">
+  <meta name="theme-color" content="#05061a">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: wss:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b6cff'/%3E%3Cpath d='M16 7l7 8h-4v9h-6v-9H9z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="effects.js" defer></script>
+  <script src="vendor/peerjs.min.js" defer></script>
+  <script src="vendor/qrcode.js" defer></script>
+  <script src="vendor/sha256.umd.min.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="utils.js" defer></script>
+  <script src="qr-generator.js" defer></script>
+  <script src="file-transfer.js" defer></script>
+  <script src="webrtc.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="bg" aria-hidden="true"><span></span><span></span><span></span><canvas id="particles"></canvas></div>
+
+  <header class="nav">
+    <a class="brand" href="./"><i aria-hidden="true"></i>ShareAnything</a>
+    <button id="menu-btn" class="menu-btn" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <nav id="nav-links" class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#types">File types</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <noscript><p class="notice error">This app needs JavaScript.</p></noscript>
+    <p id="unsupported" class="notice error" hidden>This browser is missing a feature the app needs (WebRTC, Web Crypto or WebAssembly). Use an up-to-date Chrome, Edge, Firefox or Safari over HTTPS.</p>
+
+    <!-- Sender -->
+    <div id="send-view">
+      <section class="hero">
+        <p class="eyebrow">Browser to browser · No account · No cloud storage</p>
+        <h1 id="headline">Share Anything. Anywhere.</h1>
+        <p class="lead">Any file type, at original quality. Pick files, get a link and a QR code, and your device sends them straight to the other person while this page stays open.</p>
+
+        <div id="dropzone" class="drop glass">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 32V10m0 0l-9 9m9-9l9 9M9 33v5h30v-5"/></svg>
+          <h2>Drop files here</h2>
+          <p>Any format. No app-imposed size limit.</p>
+          <div class="row center">
+            <button type="button" id="browse-btn" class="btn ghost">Browse Files</button>
+            <button type="button" id="share-btn" class="btn primary">Share Files</button>
+          </div>
+          <input type="file" id="file-input" multiple hidden>
+        </div>
+      </section>
+
+      <section id="selection" class="panel glass" hidden aria-labelledby="selection-title">
+        <div class="panel-head">
+          <h2 id="selection-title">Selected files</h2>
+          <span id="selection-summary" class="muted"></span>
+          <button type="button" id="clear-btn" class="btn small ghost">Clear All</button>
+        </div>
+        <ul id="file-list" class="files"></ul>
+      </section>
+
+      <section id="session" class="panel glass session" hidden aria-labelledby="session-title">
+        <div class="panel-head">
+          <h2 id="session-title">Your sharing session</h2>
+          <span id="session-status" class="badge" role="status"></span>
+        </div>
+        <div id="share-ready" class="share-grid" hidden>
+          <div class="qr-box"><canvas id="qr" aria-label="QR code for the sharing link" role="img"></canvas></div>
+          <div>
+            <label for="share-link">Sharing link</label>
+            <input id="share-link" type="text" readonly>
+            <div class="row">
+              <button type="button" id="copy-btn" class="btn primary">Copy Link</button>
+              <button type="button" id="qr-btn" class="btn ghost">Download QR</button>
+              <button type="button" id="webshare-btn" class="btn ghost" hidden>Share…</button>
+            </div>
+            <p class="notice">This link works only while this page stays open and this device is online. Nothing is stored on a server. Anyone who has the link can download the files.</p>
+          </div>
+        </div>
+        <ul id="peers" class="files" aria-live="polite"></ul>
+        <button type="button" id="stop-btn" class="btn danger">Stop sharing</button>
+      </section>
+
+      <section class="stats reveal" aria-label="Live statistics for this tab">
+        <div class="glass"><b id="stat-files">0</b><span>Files selected</span></div>
+        <div class="glass"><b id="stat-size">0 B</b><span>Total size</span></div>
+        <div class="glass"><b id="stat-peers">0</b><span>Receivers connected</span></div>
+        <div class="glass"><b id="stat-sent">0 B</b><span>Sent this session</span></div>
+        <div class="glass"><b id="stat-speed">0 B/s</b><span>Upload speed</span></div>
+      </section>
+    </div>
+
+    <!-- Receiver -->
+    <section id="receive-view" class="receive" hidden aria-labelledby="receive-title">
+      <p class="eyebrow">Incoming files</p>
+      <h1 id="receive-title">Someone is sharing with you</h1>
+      <div class="panel glass">
+        <div class="panel-head">
+          <h2 id="sender-info">Connecting…</h2>
+          <span id="conn-status" class="badge" role="status">Connecting</span>
+        </div>
+        <p id="conn-message" class="muted"></p>
+        <div class="row">
+          <button type="button" id="download-all" class="btn primary" hidden>Download All</button>
+          <button type="button" id="retry-btn" class="btn ghost" hidden>Try again</button>
+        </div>
+        <ul id="remote-files" class="files"></ul>
+        <p class="notice">Files come directly from the sender's device, so they must keep their page open. Keep this page open too. Only open files from people you trust: nothing here is virus-scanned.</p>
+      </div>
+      <p class="center"><a class="btn ghost" href="./" data-home>Share your own files</a></p>
+    </section>
+
+    <div id="info">
+      <section id="how" class="content">
+        <h2 class="reveal">How it works</h2>
+        <ol class="cards">
+          <li class="glass reveal"><h3>Pick files</h3><p>Drop or browse. Files stay on your device and are not modified.</p></li>
+          <li class="glass reveal"><h3>Send the link</h3><p>Copy the link or show the QR code to the other person.</p></li>
+          <li class="glass reveal"><h3>Connect</h3><p>A signaling server introduces the two browsers, which then open an encrypted WebRTC channel.</p></li>
+          <li class="glass reveal"><h3>Download and verify</h3><p>Data arrives in small chunks and each file is checked with SHA-256 before it is saved.</p></li>
+        </ol>
+      </section>
+
+      <section id="types" class="content">
+        <h2 class="reveal">Supported file types</h2>
+        <p class="reveal muted">Every file your browser's file picker can open. These are examples, not a list of limits.</p>
+        <div class="cards">
+          <div class="glass reveal"><h3>Images</h3><p>JPG PNG WEBP GIF SVG BMP TIFF HEIC</p></div>
+          <div class="glass reveal"><h3>Video &amp; audio</h3><p>MP4 MOV AVI MKV WEBM MP3 WAV AAC FLAC OGG</p></div>
+          <div class="glass reveal"><h3>Documents</h3><p>PDF DOC DOCX XLS XLSX PPT PPTX TXT CSV RTF</p></div>
+          <div class="glass reveal"><h3>Everything else</h3><p>ZIP RAR 7Z TAR PSD AI EPS CDR HTML JSON XML APK EXE and any other extension</p></div>
+        </div>
+        <p class="reveal muted">To send a folder, zip it first. On iPhone and iPad, the Photos picker may convert or compress media; choose it through the Files app to send the original.</p>
+      </section>
+
+      <section id="privacy" class="content">
+        <h2 class="reveal">Privacy and security</h2>
+        <div class="cards">
+          <div class="glass reveal"><h3>Encrypted in transit</h3><p>WebRTC encrypts the channel with DTLS. A secret in the link, never sent to the signaling server, is used to check that both ends are talking to each other.</p></div>
+          <div class="glass reveal"><h3>Not stored online</h3><p>File contents are not uploaded to GitHub or cloud storage. If a TURN relay is configured and needed, it forwards encrypted packets.</p></div>
+          <div class="glass reveal"><h3>What third parties see</h3><p>The PeerJS signaling server and the Google and Cloudflare STUN servers can see your IP address and connection timing. The signaling server also sees the session ID and connection details, but not file names or contents. The person you connect with can learn your IP address.</p></div>
+          <div class="glass reveal"><h3>No tracking</h3><p>No accounts, cookies or analytics. GitHub, which hosts the page, keeps its own server logs.</p></div>
+        </div>
+      </section>
+
+      <section id="faq" class="content">
+        <h2 class="reveal">FAQ</h2>
+        <details class="glass reveal"><summary>Can I close the page after copying the link?</summary><p>No. Your device is the server. Closing the page ends the session, and the link stops working. A new session gets a new link.</p></details>
+        <details class="glass reveal"><summary>Is there a file size limit?</summary><p>The app sets none. Practical limits come from the receiver's free storage and browser storage quota, available memory, connection speed and battery. Chrome and Edge on computers can write very large files straight to disk; phones and other browsers are best for moderate sizes.</p></details>
+        <details class="glass reveal"><summary>Why can't we connect?</summary><p>Some mobile, office and school networks block direct connections. Those need a TURN relay, which this free setup does not include. Try another network, such as the same Wi-Fi for both devices.</p></details>
+        <details class="glass reveal"><summary>Does it compress my photos or videos?</summary><p>No. The bytes are sent as they are, and a matching SHA-256 checksum confirms the copy is identical.</p></details>
+        <details class="glass reveal"><summary>Can I pause or resume?</summary><p>Yes, the receiver can pause, resume or cancel. After a short connection drop the transfer continues where it stopped, as long as both pages stay open. Reloading a page starts again.</p></details>
+        <details class="glass reveal"><summary>What about phones?</summary><p>Phones may suspend a browser in the background or with the screen off. Keep this page in front until the transfer finishes.</p></details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <b>ShareAnything</b>
+    <p>Direct peer-to-peer file sharing. Open source under the MIT license.</p>
+  </footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
