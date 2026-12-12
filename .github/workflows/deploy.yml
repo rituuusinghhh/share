@@ -1,0 +1,63 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # also allows a manual "Run workflow" button
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false # let a running deployment finish
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v6
+
+      - name: Check JavaScript syntax
+        run: |
+          for file in *.js vendor/*.js; do
+            node --check "$file"
+          done
+
+      - name: Collect the website files
+        run: |
+          mkdir _site
+          cp index.html *.css *.js LICENSE THIRD_PARTY_LICENSES.md _site/
+          cp -r vendor fonts _site/
+
+      - name: Check that every file used by the page exists
+        run: |
+          cd _site
+          grep -oE '(src|href)="[^"#:]+\.(js|css)"' index.html | cut -d'"' -f2 | while read -r file; do
+            test -f "$file" || { echo "::error::Missing file: $file"; exit 1; }
+          done
+          grep -oE "url\('[^']+'\)" style.css | cut -d"'" -f2 | while read -r file; do
+            test -f "$file" || { echo "::error::Missing file: $file"; exit 1; }
+          done
+
+      - name: Set up Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5
