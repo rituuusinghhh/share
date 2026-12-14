@@ -1,19 +1,26 @@
 # ShareAnything
 
+Website Developed & Maintained by [Rituraj Singh](https://rituuusinghhh.github.io/aboutme/)
+
 Browser-to-browser file sharing over WebRTC. Plain HTML, CSS and JavaScript, no build step, no backend of your own.
 
-## Publish on GitHub Pages
+## Publish on GitHub Pages (automatic deployment)
 
-**Website method (no tools needed)**
+`.github/workflows/deploy.yml` checks and publishes the site every time you push to `main`.
 
-1. Unzip the download. You get a folder named `shareanything`.
-2. Sign in to GitHub, choose **+ > New repository**, name it (for example `shareanything`), set it to **Public**, and create it.
-3. On the empty repository page choose **uploading an existing file**.
-4. Open the `shareanything` folder, select **everything inside it** (including the `vendor`, `fonts` and `tests` folders) and drag it into the page. `index.html` must end up at the top level of the repository. Then **Commit changes**.
-5. Go to **Settings > Pages**. Under **Build and deployment** choose **Deploy from a branch**, branch `main`, folder `/ (root)`, then **Save**.
-6. Wait a few minutes and reload the Pages settings. Your address looks like `https://YOUR-NAME.github.io/shareanything/`.
+**One-time setup**
 
-The hidden file `.nojekyll` may be skipped by drag and drop. This project works without it.
+1. Create a **public** repository on GitHub.
+2. Upload everything inside the `shareanything` folder, so that `index.html` is at the top level.
+3. Open **Settings > Pages** and set **Source** to **GitHub Actions**.
+4. Make sure the file `.github/workflows/deploy.yml` is in the repository. Drag and drop can skip hidden folders: if it is missing, choose **Add file > Create new file**, type `.github/workflows/deploy.yml` as the name, paste the contents, and commit.
+5. Open the **Actions** tab and wait for the green tick. If nothing ran, choose **Deploy to GitHub Pages > Run workflow**.
+
+Your address looks like `https://YOUR-NAME.github.io/shareanything/`.
+
+**After that:** edit or upload a file, commit to `main`, and the site updates by itself, usually within a few minutes. A red cross means the check failed and the previous version stays online; open the run to see why.
+
+The workflow publishes top-level `.html`, `.css`, `.js`, `.svg`, `.png`, `.xml` and `.txt` files, `vendor/`, `fonts/`, and any folder containing an `index.html`.
 
 **Command line**
 
@@ -25,8 +32,6 @@ git commit -m "ShareAnything"
 git remote add origin https://github.com/YOUR-NAME/shareanything.git
 git push -u origin main
 ```
-
-Then do steps 5 and 6.
 
 To try it on your computer first: `python3 -m http.server 8000`, then open `http://localhost:8000`. Opening `index.html` directly from disk, or over plain `http://` on a LAN address, will not work properly: the browser needs HTTPS or localhost.
 
@@ -45,12 +50,17 @@ config.js           signaling, STUN/TURN, size thresholds
 vendor/             PeerJS 1.5.5, qrcode-generator 2.0.4, hash-wasm SHA-256 4.13.0
 fonts/              Space Grotesk (self-hosted)
 tests/e2e.js        automated tests
+.github/workflows/deploy.yml   automatic deployment
+share-files-online/ and six other guide folders
+sitemap.xml, robots.txt, 404.html, favicon and share images
+SEO-REPORT.md       audit, indexing steps, open issues
 LICENSE, THIRD_PARTY_LICENSES.md, .nojekyll
 ```
 
 ## Features
 
 - Multiple files of any type, drag and drop, remove and Clear All, files can be added while sharing
+- **Get Files from Link**: the receiver can paste the link into the page instead of opening it
 - Session link, QR code (copy, download, system share where supported)
 - Several receivers at once; individual download and Download All
 - 64 KiB chunks with backpressure on both the network and the receiver's disk
@@ -121,7 +131,7 @@ Run again: `npm i --no-save playwright peer jsqr pngjs && npx playwright install
 - Transfer between two physical devices, or across two different networks
 - TURN relay
 - Firefox, Safari, Edge, real Android phones and iPhones, tablets, Windows, macOS (phone results above are Chromium emulation)
-- A real GitHub Pages deployment
+- A real GitHub Pages deployment, including a run of the deploy workflow on GitHub
 - The native save-file and folder dialogs (simulated), the system share sheet, screen wake lock
 - QR scanning with a phone camera (the image was decoded in software)
 - Files larger than 300 MB, and the in-memory fallback for large files

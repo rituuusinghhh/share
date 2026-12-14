@@ -188,6 +188,23 @@ async function download(page, name, timeout = 120000) {
     return `15 files listed; ${await receiver.locator('#conn-message').innerText()}`;
   });
 
+  await test('Get Files from Link (pasted link)', 'Bad text shows an error; a pasted link opens the file list and downloads', async () => {
+    const page = await newPage(B, { viewport: { width: 390, height: 800 } });
+    await page.goto(BASE);
+    await page.click('#get-btn');
+    await page.fill('#get-input', 'https://example.com/nothing');
+    await page.press('#get-input', 'Enter');
+    await page.getByText('That is not a complete sharing link').waitFor();
+    await page.screenshot({ path: path.join(TMP, 'get.png') });
+    // Text copied from a chat app often has words around the link.
+    await page.fill('#get-input', `  Here you go: ${link}  `);
+    await page.click('#get-form button[type=submit]');
+    await page.waitForSelector('#conn-status.ready', { timeout: 30000 });
+    const { target } = await download(page, 'photo.jpg');
+    assert(sha(target) === sha(samples[0]), 'hash differs');
+    await page.context().close();
+  });
+
   await test('Individual download', 'Identical bytes and original filename', async () => {
     const { target, suggested } = await download(receiver, 'photo.jpg');
     assert(sha(target) === sha(samples[0]), 'hash differs');

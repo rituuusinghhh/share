@@ -3,13 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>ShareAnything — Peer-to-peer file sharing</title>
-  <meta name="description" content="Send any file straight from your browser to another device. No account, no upload to cloud storage, no compression.">
+  <title>ShareAnything — Free Online File Sharing Without Login</title>
+  <meta name="description" content="Share files online free, with no account. Send photos, videos, documents and ZIPs from browser to browser using a link or QR code, with no compression.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Rituraj Singh">
+  <link rel="canonical" href="https://rituuusinghhh.github.io/share/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ShareAnything">
+  <meta property="og:title" content="ShareAnything — Free Online File Sharing Without Login">
+  <meta property="og:description" content="Share files online free, with no account. Send photos, videos, documents and ZIPs from browser to browser using a link or QR code, with no compression.">
+  <meta property="og:url" content="https://rituuusinghhh.github.io/share/">
+  <meta property="og:image" content="https://rituuusinghhh.github.io/share/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ShareAnything: free browser-to-browser file sharing">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ShareAnything — Free Online File Sharing Without Login">
+  <meta name="twitter:description" content="Share files online free, with no account. Send photos, videos, documents and ZIPs from browser to browser using a link or QR code, with no compression.">
+  <meta name="twitter:image" content="https://rituuusinghhh.github.io/share/og-image.png">
   <meta name="theme-color" content="#05061a">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: wss:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b6cff'/%3E%3Cpath d='M16 7l7 8h-4v9h-6v-9H9z' fill='white'/%3E%3C/svg%3E">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/space-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://rituuusinghhh.github.io/share/#website", "url": "https://rituuusinghhh.github.io/share/", "name": "ShareAnything", "alternateName": ["ShareAnything File Sharing", "ShareAnything Online"], "inLanguage": "en", "publisher": {"@id": "https://rituuusinghhh.github.io/share/#developer"}}, {"@type": "WebApplication", "@id": "https://rituuusinghhh.github.io/share/#app", "name": "ShareAnything", "url": "https://rituuusinghhh.github.io/share/", "description": "Share files online free, with no account. Send photos, videos, documents and ZIPs from browser to browser using a link or QR code, with no compression.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript, WebRTC, Web Crypto and WebAssembly", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@id": "https://rituuusinghhh.github.io/share/#developer"}, "image": "https://rituuusinghhh.github.io/share/og-image.png"}, {"@type": "Person", "@id": "https://rituuusinghhh.github.io/share/#developer", "name": "Rituraj Singh", "url": "https://rituuusinghhh.github.io/aboutme/"}]}</script>
   <script src="effects.js" defer></script>
   <script src="vendor/peerjs.min.js" defer></script>
   <script src="vendor/qrcode.js" defer></script>
@@ -33,6 +54,8 @@
       <a href="#types">File types</a>
       <a href="#privacy">Privacy</a>
       <a href="#faq">FAQ</a>
+      <a href="#guides">Guides</a>
+      <a href="#about">About</a>
     </nav>
   </header>
 
@@ -43,9 +66,9 @@
     <!-- Sender -->
     <div id="send-view">
       <section class="hero">
-        <p class="eyebrow">Browser to browser · No account · No cloud storage</p>
+        <p class="eyebrow">Free online file sharing · No login · No cloud storage</p>
         <h1 id="headline">Share Anything. Anywhere.</h1>
-        <p class="lead">Any file type, at original quality. Pick files, get a link and a QR code, and your device sends them straight to the other person while this page stays open.</p>
+        <p class="lead">Share files online from browser to browser, at original quality. Pick files, send the link or QR code, and keep this page open while the other person downloads.</p>
 
         <div id="dropzone" class="drop glass">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 32V10m0 0l-9 9m9-9l9 9M9 33v5h30v-5"/></svg>
@@ -116,7 +139,7 @@
     <!-- Receiver -->
     <section id="receive-view" class="receive" hidden aria-labelledby="receive-title">
       <p class="eyebrow">Incoming files</p>
-      <h1 id="receive-title">Someone is sharing with you</h1>
+      <h2 id="receive-title" class="page-title">Someone is sharing with you</h2>
       <div class="panel glass">
         <div class="panel-head">
           <h2 id="sender-info">Connecting…</h2>
@@ -144,6 +167,15 @@
         </ol>
       </section>
 
+      <section id="use" class="content">
+        <h2 class="reveal">Send and receive files</h2>
+        <div class="cards two">
+          <div class="glass reveal"><h3>To send</h3><ol><li><strong>Add files</strong> with Share Files or drag and drop.</li><li><strong>Wait for Ready,</strong> then copy the link or show the QR code.</li><li><strong>Keep this page open</strong> until the other person has finished.</li></ol><p><a href="share-files-online/">Read the file sharing walkthrough</a></p></div>
+          <div class="glass reveal"><h3>To receive</h3><ol><li><strong>Open the link</strong> or use Get Files from Link and paste it.</li><li><strong>Check the file list,</strong> with names, sizes and types.</li><li><strong>Tap Download</strong> or Download All.</li></ol><p><a href="#get-btn">Get files from a link you received</a></p></div>
+          <div class="glass reveal"><h3>With a QR code</h3><p>Show the code to someone nearby. Their phone camera opens the same secure link, with nothing to type.</p><p><a href="share-files-using-qr-code/">How QR code file sharing works</a></p></div>
+        </div>
+      </section>
+
       <section id="types" class="content">
         <h2 class="reveal">Supported file types</h2>
         <p class="reveal muted">Every file your browser's file picker can open. These are examples, not a list of limits.</p>
@@ -166,14 +198,43 @@
         </div>
       </section>
 
+      <section id="compatibility" class="content">
+        <h2 class="reveal">Browsers, devices and current limits</h2>
+        <div class="cards two">
+          <div class="glass reveal"><h3>Compatibility</h3><p>Built on standard features of current Chrome, Edge, Firefox and Safari, on Android, iOS, Windows, macOS and Linux. Automated testing so far covers Chromium-based browsers, including phone emulation. If another browser gives trouble, try Chrome.</p></div>
+          <div class="glass reveal"><h3>Limitations</h3><ul><li>The sender must stay online with this page open.</li><li>Links are temporary. There is no file hosting.</li><li>Some networks block direct connections, and no relay server is included.</li><li>Device storage, memory and speed limit very large files.</li><li>Folders must be zipped first.</li></ul></div>
+        </div>
+      </section>
+
       <section id="faq" class="content">
-        <h2 class="reveal">FAQ</h2>
-        <details class="glass reveal"><summary>Can I close the page after copying the link?</summary><p>No. Your device is the server. Closing the page ends the session, and the link stops working. A new session gets a new link.</p></details>
-        <details class="glass reveal"><summary>Is there a file size limit?</summary><p>The app sets none. Practical limits come from the receiver's free storage and browser storage quota, available memory, connection speed and battery. Chrome and Edge on computers can write very large files straight to disk; phones and other browsers are best for moderate sizes.</p></details>
-        <details class="glass reveal"><summary>Why can't we connect?</summary><p>Some mobile, office and school networks block direct connections. Those need a TURN relay, which this free setup does not include. Try another network, such as the same Wi-Fi for both devices.</p></details>
-        <details class="glass reveal"><summary>Does it compress my photos or videos?</summary><p>No. The bytes are sent as they are, and a matching SHA-256 checksum confirms the copy is identical.</p></details>
-        <details class="glass reveal"><summary>Can I pause or resume?</summary><p>Yes, the receiver can pause, resume or cancel. After a short connection drop the transfer continues where it stopped, as long as both pages stay open. Reloading a page starts again.</p></details>
-        <details class="glass reveal"><summary>What about phones?</summary><p>Phones may suspend a browser in the background or with the screen off. Keep this page in front until the transfer finishes.</p></details>
+        <h2 class="reveal">Frequently asked questions</h2>
+        <details class="glass reveal"><summary>How can I share files online for free?</summary><p>Choose Share Files, pick your files, and send the link to the other person. Keep this page open while they download. There is no charge.</p></details>
+        <details class="glass reveal"><summary>Can I share files without creating an account?</summary><p>Yes. Neither the sender nor the receiver signs up or gives an email address. <a href="share-files-without-login/">More about sharing without login</a>.</p></details>
+        <details class="glass reveal"><summary>Can I transfer files between Android and PC?</summary><p>Yes, in either direction, using a browser on each device. <a href="transfer-files-between-devices/">Phone and computer steps</a>.</p></details>
+        <details class="glass reveal"><summary>Can I share files using a QR code?</summary><p>Yes. A QR code of your sharing link appears when the session is ready.</p></details>
+        <details class="glass reveal"><summary>Does ShareAnything store my files?</summary><p>No. Files are not uploaded to cloud storage. They pass from the sender's device to the receiver's over an encrypted connection.</p></details>
+        <details class="glass reveal"><summary>Does the sender need to stay online?</summary><p>Yes. The sender's browser supplies the file, so closing the page ends the link.</p></details>
+        <details class="glass reveal"><summary>Which file formats are supported?</summary><p>Any file your browser's file picker can open, including photos, videos, audio, PDF and Office documents, ZIP archives and programs.</p></details>
+        <details class="glass reveal"><summary>Is ShareAnything free?</summary><p>Yes. There are no paid plans and no accounts. Your internet provider may still count the data.</p></details>
+        <details class="glass reveal"><summary>Is ShareAnything secure?</summary><p>The transfer is encrypted and each file is checked with SHA-256. Anyone who has your link can download, and files are not virus-scanned, so share links privately.</p></details>
+        <details class="glass reveal"><summary>Does it work on mobile browsers?</summary><p>It is designed for current mobile browsers. Keep the page in front, because phones can suspend background tabs.</p></details>
+        <details class="glass reveal"><summary>Is there a file size limit?</summary><p>The app sets none, but your devices and connection do. <a href="send-large-files/">Large file guidance</a>.</p></details>
+        <details class="glass reveal"><summary>Why can't we connect?</summary><p>Some mobile, office and school networks block direct connections. Try the same Wi-Fi for both devices or another network.</p></details>
+        <details class="glass reveal"><summary>Does it compress my photos or videos?</summary><p>No. The bytes are sent as they are, and a matching checksum confirms the copy.</p></details>
+        <details class="glass reveal"><summary>Can I pause or resume?</summary><p>Yes. After a short connection drop the transfer continues where it stopped, as long as both pages stay open.</p></details>
+      </section>
+
+      <section id="guides" class="content">
+        <h2 class="reveal">File sharing guides</h2>
+        <ul class="cards"><li class="glass reveal"><h3><a href="share-files-online/">Share Files Online</a></h3><p>The basic walkthrough, and when a live link beats email or cloud storage.</p></li><li class="glass reveal"><h3><a href="free-file-transfer/">Free File Transfer</a></h3><p>What free covers, who runs the services behind it, and the trade-offs.</p></li><li class="glass reveal"><h3><a href="share-files-without-login/">Share Files Without Login</a></h3><p>No account or email: what that protects and what it does not.</p></li><li class="glass reveal"><h3><a href="send-large-files/">Send Large Files</a></h3><p>Size limits by device and how long a transfer takes.</p></li><li class="glass reveal"><h3><a href="transfer-files-between-devices/">Transfer Files Between Devices</a></h3><p>Phone to computer, computer to phone, with no cable.</p></li><li class="glass reveal"><h3><a href="share-files-using-qr-code/">Share Files Using a QR Code</a></h3><p>Scan to receive, without typing a long link.</p></li><li class="glass reveal"><h3><a href="online-photo-video-sharing/">Share Photos and Videos Online</a></h3><p>Keep original quality, and check location data first.</p></li></ul>
+      </section>
+
+      <section id="about" class="content">
+        <h2 class="reveal">About ShareAnything</h2>
+        <div class="glass about reveal">
+          <p>ShareAnything is a free, browser-to-browser file sharing website for people who want to hand a file to someone now, without an account and without leaving a copy on a storage service. It uses WebRTC to connect the two browsers.</p>
+          <p class="credit">Developed by <a href="https://rituuusinghhh.github.io/aboutme/" target="_blank" rel="noopener author">Rituraj Singh</a></p>
+        </div>
       </section>
     </div>
   </main>
@@ -181,6 +242,8 @@
   <footer class="foot">
     <b>ShareAnything</b>
     <p>Direct peer-to-peer file sharing. Open source under the MIT license.</p>
+    <nav class="foot-links" aria-label="File sharing guides"><a href="share-files-online/">Share Files Online</a><a href="free-file-transfer/">Free File Transfer</a><a href="share-files-without-login/">Share Files Without Login</a><a href="send-large-files/">Send Large Files</a><a href="transfer-files-between-devices/">Transfer Files Between Devices</a><a href="share-files-using-qr-code/">Share Files Using a QR Code</a><a href="online-photo-video-sharing/">Share Photos and Videos Online</a></nav>
+    <p class="credit">Website Developed &amp; Maintained by <a href="https://rituuusinghhh.github.io/aboutme/" target="_blank" rel="noopener author">Rituraj Singh</a></p>
   </footer>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>

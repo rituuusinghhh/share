@@ -1,0 +1,6 @@
+# Crawlers read robots.txt only from the host root (https://rituuusinghhh.github.io/robots.txt).
+# This copy under /share/ is NOT used by them. See SEO-REPORT.md.
+User-agent: *
+Allow: /
+
+Sitemap: https://rituuusinghhh.github.io/share/sitemap.xml

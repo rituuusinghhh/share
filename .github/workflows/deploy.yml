@@ -29,19 +29,40 @@ jobs:
 
       - name: Collect the website files
         run: |
+          shopt -s nullglob
           mkdir _site
-          cp index.html *.css *.js LICENSE THIRD_PARTY_LICENSES.md _site/
+          cp *.html *.css *.js *.svg *.png *.xml *.txt LICENSE THIRD_PARTY_LICENSES.md _site/
           cp -r vendor fonts _site/
+          for dir in */; do
+            if [ "$dir" != "_site/" ] && [ -f "${dir}index.html" ]; then cp -r "$dir" _site/; fi
+          done
 
-      - name: Check that every file used by the page exists
+      - name: Check that every local link and file exists
         run: |
-          cd _site
-          grep -oE '(src|href)="[^"#:]+\.(js|css)"' index.html | cut -d'"' -f2 | while read -r file; do
-            test -f "$file" || { echo "::error::Missing file: $file"; exit 1; }
-          done
-          grep -oE "url\('[^']+'\)" style.css | cut -d"'" -f2 | while read -r file; do
-            test -f "$file" || { echo "::error::Missing file: $file"; exit 1; }
-          done
+          python3 - <<'PY'
+          import os, re, sys, glob
+          bad = []
+          for page in glob.glob('_site/**/*.html', recursive=True):
+              text = open(page, encoding='utf-8').read()
+              for ref in re.findall(r'(?:href|src)="([^"]+)"', text):
+                  path = ref.split('#')[0].split('?')[0]
+                  if not path or re.match(r'[a-z]+:', path):
+                      continue
+                  if path.startswith('/share/'):
+                      target = os.path.join('_site', path[len('/share/'):])
+                  else:
+                      target = os.path.join(os.path.dirname(page), path)
+                  if os.path.isdir(target):
+                      target = os.path.join(target, 'index.html')
+                  if not os.path.isfile(target):
+                      bad.append(f'{page}: {ref}')
+          for ref in re.findall(r"url\('([^']+)'\)", open('_site/style.css').read()):
+              if not os.path.isfile(os.path.join('_site', ref)):
+                  bad.append(f'style.css: {ref}')
+          for item in bad:
+              print('::error::Missing file:', item)
+          sys.exit(1 if bad else 0)
+          PY
 
       - name: Set up Pages
         uses: actions/configure-pages@v5
